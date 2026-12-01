@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect } from 'react';
+import React, { useState } from 'react';
 
 import { openAniListPage } from '../../utils/open_anilist_page';
 import { getScoreColour } from '../../utils/getScoreColour';

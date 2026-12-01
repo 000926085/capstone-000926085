@@ -34,7 +34,7 @@ export default function Navbar() {
             {showWelcome ? (
                 <>
                     <div className={styles['nav-info-admin']}>
-                        <span style={{ fontSize: '32px' }}>
+                        <span style={{ fontSize: '32px', lineHeight: 1.15, whiteSpace: 'nowrap' }}>
                             <span style={{ fontStyle: 'italic' }}>Welcome, </span>
                             <span style={{ fontWeight: '500' }}>{username}!</span>
                         </span>

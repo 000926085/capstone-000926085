@@ -1,19 +1,34 @@
+import { useState, useEffect } from 'react';
 import ReactPaginateModule from 'react-paginate';
 const ReactPaginate = ReactPaginateModule.default || ReactPaginateModule;
 
 import styles from './Pagination.module.css';
 
 export default function Pagination({ pageCount, currentPage, onPageChange }) {
+    const [range, setRange] = useState(5);
+
+    useEffect(() => {
+        const handleResize = () => {
+            const w = window.innerWidth;
+            setRange(w < 600 ? 1 : 5);
+        };
+
+        handleResize();
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     if (pageCount <= 1) return null;
 
     return (
         <ReactPaginate
             breakLabel="..."
-            nextLabel="Next >"
+            nextLabel=">"
             onPageChange={onPageChange}
-            pageRangeDisplayed={5}
+            pageRangeDisplayed={range}
+            marginPagesDisplayed={1}  
             pageCount={pageCount}
-            previousLabel="< Previous"
+            previousLabel="<"
             renderOnZeroPageCount={null}
             forcePage={currentPage}
             containerClassName={styles['pagination']}

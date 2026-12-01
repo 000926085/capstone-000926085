@@ -186,7 +186,7 @@ export default function UserDirectory() {
                                         </td>
                                         <td data-label="Last Updated" className={isOutdated ? styles['ood'] : ''}>
                                             <span>{new Date(user.last_updated).toLocaleString()}</span>
-                                            <span className={styles['timestamp-subtitle']}>
+                                            <span className={styles['timestamp-subtitle']} data-testid="last-updated-time">
                                                 {timeDifference(user.last_updated)}
                                             </span>
                                         </td>

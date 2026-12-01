@@ -56,8 +56,9 @@ export default function UserHeader({ initialUsers = [], onUsersChange, group_use
                         value={input} 
                         onChange={(e) => setInput(e.target.value)} 
                         className={`${styles['username-input']} shared-text-input`}
+                        data-testid="username-text-input"
                     />
-                    <button type="submit" className={styles['add-btn']}>+ Add</button>
+                    <button type="submit" className={styles['add-btn']} data-testid="user-recommendation-submit">+ Add</button>
                 </form>
             </div>
         </div>

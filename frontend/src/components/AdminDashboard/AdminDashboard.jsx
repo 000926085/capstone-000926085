@@ -23,32 +23,50 @@ export default function AdminDashboard() {
     
     return (
         <div className={styles['dashboard-container']}>
-            <div className={styles['card-container']}>
-                <div className={`${styles['status-card']} ${styles['anime-card']}`}>
-                    <h2>Total Anime: {anime}</h2>
-                    <p className={styles['card-description']}>Anime titles available in the database.</p>
-                </div>
-
-                <div className={`${styles['status-card']} ${styles['users-card']}`}>
-                    <h2>Total Users: {users.length}</h2>
-                    <p className={styles['card-description']}>Users within the database.</p>
-                </div>
-
-                <div className={`${styles['status-card']} ${styles['api-card']}`}>
-                    <h2>API Status: {apiRes}</h2>
-                    <p className={styles['card-description']}>Connection to the AniList API.</p>
-                </div>
-            </div>
-
-            <div className={styles['timestamp-container']}>
+            <div className={styles['overview-container']}>
+                <h1 className={styles['overview-title']}>Overview</h1>
                 {lastUpdated && (
-                    <p className='subtitle'>Last Updated: {lastUpdated.toLocaleString()}</p>
+                    <div className={styles['timestamp-container']}>
+                        <p className={styles['subtitle']}>
+                            Last Updated: {lastUpdated.toLocaleString()}
+                        </p>
+                    </div>
                 )}
             </div>
 
-            <button onClick={handleLogout} data-testid="logout">
-                Logout
-            </button>
+            <div className={styles['card-container']}>
+                <div className={`${styles['status-card']} ${styles['anime-card']}`}>
+                    <h2 className={styles['card-title']}>Total Anime: {anime}</h2>
+                    <p className={styles['card-description']}>
+                        Anime titles available in the database.
+                    </p>
+                </div>
+
+                <div className={`${styles['status-card']} ${styles['users-card']}`}>
+                    <h2 className={styles['card-title']}>Total Users: {users.length}</h2>
+                    <p className={styles['card-description']}>
+                        Users within the database.
+                    </p>
+                </div>
+
+                <div className={`${styles['status-card']} ${styles['api-card']}`}>
+                    <h2 className={styles['card-title']}>API Status: {apiRes}</h2>
+                    <p className={styles['card-description']}>
+                        Connection to the AniList API.
+                    </p>
+                </div>
+            </div>
+
+            <div className={styles['actions-container']}>
+                <button
+                    type="button"
+                    className={styles['logout-button']}
+                    onClick={handleLogout}
+                    data-testid="logout"
+                >
+                    Logout
+                </button>
+            </div>
         </div>
     );
 }

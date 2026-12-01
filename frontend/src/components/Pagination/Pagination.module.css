@@ -1,6 +1,6 @@
 .pagination {
   display: flex;
-  flex-wrap: wrap; /* Fixes items from trailing off the screen */
+  flex-wrap: nowrap; 
   list-style: none;
   padding: 0;
   gap: 8px;
