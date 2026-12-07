@@ -2,9 +2,10 @@
 import React, { useState, useEffect } from 'react';
 import styles from './UserHeader.module.css';
 
-export default function UserHeader({ initialUsers = [], onUsersChange, group_users, lastUpdated }) {
+export default function UserHeader({ initialUsers = [], onUsersChange, group_users = [], lastUpdated }) {
     const [usernames, setUsernames] = useState(initialUsers);
     const [input, setInput] = useState('');
+    const users = group_users ?? [];
 
     useEffect(() => {
         setUsernames(initialUsers);
@@ -26,14 +27,11 @@ export default function UserHeader({ initialUsers = [], onUsersChange, group_use
         if (onUsersChange) { onUsersChange(nextUsers); }
     };
 
-    console.log(group_users);
-
-
     return (
         <div className={styles['user-container']}>
             <div className={styles['header-top']}>
                 <div className={styles['avatar-stack']}>
-                    {group_users.map((user) => (
+                    {users.map((user) => (
                         <img key={user.username} src={user.pfp} className={styles['userpfp']}
                         />
                     ))}

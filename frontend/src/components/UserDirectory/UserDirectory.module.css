@@ -78,6 +78,34 @@
   margin-top: 4px;
 }
 
+.table-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.table-caption {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
 @media (max-width: 768px) {
   .table-wrapper {
     border: none;

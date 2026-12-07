@@ -1071,7 +1071,6 @@ def get_anilist_details(anime_id: int):
 
 @app.get("/api/fetch-all-anime")
 def fetch_all_anime():
-    print("fetching all anime")
     try:
         anime_res = (
             supabase.table("anime")

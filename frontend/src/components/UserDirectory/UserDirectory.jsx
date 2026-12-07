@@ -129,18 +129,30 @@ export default function UserDirectory() {
 
     return (
         <div className={styles['container']}>
-            <input
-                className='shared-text-input'
-                type="text"
-                id="username_input"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search for a user..."
-            />
-            <h2 className='subtitle'>
-                Showing {currentItems.length} of {filteredUsers.length} users
-                {searchTerm.trim() ? ` (filtered from ${currentUsers.length})` : ''}
-            </h2>
+            <div className={styles['table-header']}>
+                <h1 className={styles['page-title']}>User Directory</h1>
+                <ul className={styles['table-caption']}>
+                    <li>Click &ldquo;View&rdquo; to see the affinity scores of a user.</li>
+                    <li>Click &ldquo;Refresh&rdquo; to manually refresh the affinity scores of a user.</li>
+                    <li>Click &ldquo;Delete&rdquo; to remove all database rows relating to the selected user.</li>
+                </ul>
+            </div>
+
+            <div className={styles['search-row']}>
+                <h2 className='subtitle'>
+                    Showing {currentItems.length} of {filteredUsers.length} users
+                    {searchTerm.trim() ? ` (filtered from ${currentUsers.length})` : ''}
+                </h2>
+
+                <input
+                    className='shared-text-input'
+                    type="text"
+                    id="username_input"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search for a user..."
+                />
+            </div>
 
             <ImportProgress
                 isOpen={showModal}

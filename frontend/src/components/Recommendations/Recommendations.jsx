@@ -6,6 +6,7 @@ import FilterBar from '../FilterBar/FilterBar';
 import Pagination from '../Pagination/Pagination';
 import UserHeader from '../UserHeader/UserHeader';
 import ImportProgress from '../ImportProgress/ImportProgress';
+import AnimeCardSkeleton from '../AnimeCardSkeleton/AnimeCardSkeleton';
 
 import { useRecommendations } from '../../hooks/useRecommendations';
 import { useRecommendationsMultiple } from '../../hooks/useRecommendationsMultiple';
@@ -97,15 +98,6 @@ export default function Recommendations() {
         setCurrentPage(event.selected);
         window.scrollTo({top: 0, behavior: 'smooth'});
     };
-    
-    // Show a loading indicator while fetching.
-    if (loading) {
-        return (
-            <div className={styles['status-container']}>
-                <h2 className={styles['brand-name']}>Loading...</h2>
-            </div>
-        );
-    }
 
     // If a user is unable to be found, display a form.
     if (error) {
@@ -146,17 +138,23 @@ export default function Recommendations() {
             />
 
             <div className={styles['anime-list']}>
-                {currentItems.length > 0 ? (
-                    currentItems.map((a) => {
-                        return (
-                           <AnimeCard key={a.anime_id} anime={a} rec_length={anime.length}/>
-                        );
-                    })
+                {loading ? (
+                    Array.from({ length: 4 }).map((_, index) => (
+                        <AnimeCardSkeleton key={index} />
+                    ))
                 ) : (
-                    <form>
-                        <h2 className='brand-name'>No Anime Found</h2>
-                        <p className='error-subtitle'>There are no anime within this anime list that match your criteria.</p>
-                    </form>
+                    currentItems.length > 0 ? (
+                        currentItems.map((a) => {
+                            return (
+                            <AnimeCard key={a.anime_id} anime={a} rec_length={anime.length}/>
+                            );
+                        })
+                    ) : (
+                        <form>
+                            <h2 className='brand-name'>No Anime Found</h2>
+                            <p className='error-subtitle'>There are no anime within this anime list that match your criteria.</p>
+                        </form>
+                    )
                 )}
 
                <Pagination

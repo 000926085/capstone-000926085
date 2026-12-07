@@ -5,8 +5,14 @@ import styles from  "./AdminNavbar.module.css"
 
 export default function AdminNavbar({role}) {
     let navigate = useNavigate();
-    let location = useLocation();
+    const handleLogout = () => {
+        sessionStorage.removeItem('admin_token');
+        sessionStorage.removeItem('admin_username');
+        sessionStorage.removeItem('admin_role_id');
+        navigate('/login', { replace: true });
+    };
 
+    let location = useLocation();
     const isActive = (path) => location.pathname === path;
     
     return (
@@ -33,6 +39,11 @@ export default function AdminNavbar({role}) {
                         </span>
                     </>
                 )}
+
+                <span className={styles['divider']}>|</span>
+                <span className={`${styles['nav-item']}`} onClick={handleLogout}>
+                    Logout
+                </span>
             </div>
     )
 }

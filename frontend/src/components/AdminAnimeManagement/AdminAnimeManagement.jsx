@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-
+import { useNavigate } from 'react-router-dom'
 import { useFetchAllAnime } from '../../hooks/useFetchAllAnime';
 
 import styles from './AdminAnimeManagement.module.css';
@@ -12,10 +12,20 @@ export default function AdminAnimeManagement() {
         return titleA.localeCompare(titleB);
     });
 
+    const navigate = useNavigate();
+    
+
     if (loading) { return; }
 
     return (
         <div className={styles['container']}>
+            <div className={styles['table-header']}>
+                <h1 className={styles['page-title']}>Anime Management</h1>
+                <p className={styles['table-caption']}>
+                    Click &ldquo;Details&rdquo; on an anime to modify its row in the <code>anime</code> table.
+                </p>
+            </div>
+
             {sortedAnime.length > 0 ? (
                 <div className={styles['table-wrapper']}>
                     <table className={styles['anime-table']}>
