@@ -11,6 +11,7 @@ import AdminSetup from './components/AdminSetup/AdminSetup'
 import UserDirectory from './components/UserDirectory/UserDirectory'
 import AdminSetPassword from './components/AdminSetPassword/AdminSetPassword'
 import AdminAnimeManagement from './components/AdminAnimeManagement/AdminAnimeManagement'
+import AdminAnimeDetails from './components/AdminAnimeDetails/AdminAnimeDetails'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import DirectorRoute from './components/DirectorRoute'
@@ -51,6 +52,12 @@ function App() {
           element={
             <ProtectedRoute>
               <UserDirectory />
+            </ProtectedRoute>
+          }/>
+          <Route path="/admin/anime/:animeId" 
+          element={
+            <ProtectedRoute>
+              <AdminAnimeDetails />
             </ProtectedRoute>
           }/>
           <Route path="/admin-setpassword" 

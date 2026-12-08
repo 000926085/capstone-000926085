@@ -5,7 +5,7 @@ import requests
 import asyncio
 
 from logging.handlers import RotatingFileHandler
-from fastapi import FastAPI, HTTPException, Request, Query, Security, Depends
+from fastapi import FastAPI, HTTPException, Request, Body, Query, Security, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -26,6 +26,19 @@ CHILD_TABLES = [
     "user_directors_affinity",
     "users_anime",
 ]
+UPDATE_FIELDS = {
+    "anilist_id",
+    "title",
+    "format",
+    "episodes",
+    "status",
+    "start_date",
+    "end_date",
+    "mean_score",
+    "popularity",
+    "source",
+    "cover",
+}
 
 # Logging setup.
 logger = logging.getLogger("app_logger")
@@ -1074,12 +1087,21 @@ def fetch_all_anime():
     try:
         anime_res = (
             supabase.table("anime")
-            .select("*", count="exact")
+            .select("*, anime_genres(genres(*))")
             .neq("title", "null")
             .execute()
         )
 
-        return anime_res.data
+        rows = []
+        for item in anime_res.data or []:
+            genres = [
+                link["genres"]
+                for link in item.pop("anime_genres", []) or []
+                if link.get("genres")
+            ]
+            rows.append({**item, "genres": genres})
+
+        return rows
 
     except HTTPException:
         raise
@@ -1088,4 +1110,111 @@ def fetch_all_anime():
         raise HTTPException(
             status_code=500,
             detail=f"Error fetching anime from Supabase: {str(e)}"
+        )
+
+@app.get("/api/genres")
+def fetch_genres():
+    try:
+        res = (
+            supabase.table("genres")
+            .select("*")
+            .execute()
+        )
+
+        return res.data
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("Failed to fetch all genres from Supabase: %s", e)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error fetching genres from Supabase: {str(e)}"
+        )
+
+
+@app.patch("/api/anime/{anime_id}")
+def update_anime(anime_id: int, payload: dict = Body(...)):
+    try:
+        has_genres = "genre_ids" in payload and isinstance(payload["genre_ids"], list)
+        genre_ids = (
+            list(dict.fromkeys(int(gid) for gid in payload["genre_ids"] if gid is not None))
+            if has_genres
+            else None
+        )
+
+        update_data = {
+            k: v for k, v in payload.items()
+            if k in UPDATE_FIELDS and v is not None
+        }
+
+        if "title" in update_data and isinstance(update_data["title"], dict):
+            existing_res = (
+                supabase.table("anime")
+                .select("title")
+                .eq("anime_id", anime_id)
+                .single()
+                .execute()
+            )
+            current_title = (existing_res.data or {}).get("title") or {}
+            clean_title = {
+                tk: tv for tk, tv in update_data["title"].items()
+                if tk in {"romaji", "english"} and tv is not None
+            }
+            update_data["title"] = {**current_title, **clean_title}
+
+        if not update_data and not has_genres:
+            raise HTTPException(status_code=400, detail="No valid fields provided to update.")
+
+        updated_anime = None
+        if update_data:
+            res = (
+                supabase.table("anime")
+                .update(update_data)
+                .eq("anime_id", anime_id)
+                .execute()
+            )
+            if not res.data:
+                raise HTTPException(status_code=404, detail=f"Anime with ID {anime_id} not found.")
+            updated_anime = res.data[0]
+        else:
+            existing_anime_res = (
+                supabase.table("anime")
+                .select("*")
+                .eq("anime_id", anime_id)
+                .single()
+                .execute()
+            )
+            if not existing_anime_res.data:
+                raise HTTPException(status_code=404, detail=f"Anime with ID {anime_id} not found.")
+            updated_anime = existing_anime_res.data
+
+        if has_genres:
+            supabase.table("anime_genres").delete().eq("anime_id", anime_id).execute()
+            if genre_ids:
+                rows_to_insert = [
+                    {"anime_id": anime_id, "genre_id": gid}
+                    for gid in genre_ids
+                ]
+                supabase.table("anime_genres").insert(rows_to_insert).execute()
+                
+        genres_res = (
+            supabase.table("anime_genres")
+            .select("genre_id, genres(*)")
+            .eq("anime_id", anime_id)
+            .execute()
+        )
+        updated_anime["genres"] = [
+            {**(row.get("genres") or {}), "genre_id": row["genre_id"]}
+            for row in (genres_res.data or [])
+        ]
+
+        return updated_anime
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("Failed to update anime %s in Supabase: %s", anime_id, e)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error updating anime in Supabase: {str(e)}",
         )

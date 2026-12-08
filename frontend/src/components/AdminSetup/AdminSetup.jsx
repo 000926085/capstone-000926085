@@ -1,16 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-
 import { useCreateAdmin } from '../../hooks/useCreateAdmin';
-
-import styles from './AdminSetup.module.css';
 
 export default function AdminSetup() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const { createAccount, loading, error, successMessage } = useCreateAdmin();
-
-    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();

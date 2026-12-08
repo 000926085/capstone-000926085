@@ -13,7 +13,11 @@ export default function AdminAnimeManagement() {
     });
 
     const navigate = useNavigate();
-    
+    const handleOpenDetails = (a) => {
+        navigate(`/admin/anime/${a.anime_id}`, {
+            state: { anime: a }
+        });
+    };
 
     if (loading) { return; }
 
@@ -43,7 +47,7 @@ export default function AdminAnimeManagement() {
                                         <td className={styles['id-cell']} data-label="ID">{a.anime_id}</td>
                                         <td>{a.title.romaji || a.title.english}</td>
                                         <td className={styles['stats-link']} data-label="Details">
-                                            <span>Details</span>
+                                            <span onClick={() => handleOpenDetails(a)}>Details</span>
                                         </td>
                                     </tr>
                                 )
