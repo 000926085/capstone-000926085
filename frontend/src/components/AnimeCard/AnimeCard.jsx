@@ -29,6 +29,8 @@ export default function AnimeCard({anime = {}, rec_length}) {
     const visibleTags = tags.slice(0, MAX_TAGS);
     const remainingCount = tags.length - MAX_TAGS;
 
+    console.log(anime);
+
     return (
         <div className={styles['anime-card']} data-testid="anime-card">
             <div className={styles['card-poster-wrapper']}>
@@ -85,6 +87,12 @@ export default function AnimeCard({anime = {}, rec_length}) {
                         <div className={styles['stat-item']}>
                             <span className={styles['stat-label']}>Popularity</span>
                             <span className={styles['stat-value']}>{(anime.popularity).toLocaleString()}</span>
+                        </div>
+                        <div className={styles['stat-item']}>
+                            <span className={styles['stat-label']}>Studio</span>
+                            <span className={styles['stat-value']}>
+                                {anime.studios?.length ? anime.studios.join(', ') : 'Unknown'}
+                            </span>
                         </div>
                     </div>
                     <button className={styles['details-btn']} data-testid="details-btn" onClick={() => setIsInformationOpen(true)}>

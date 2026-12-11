@@ -83,6 +83,61 @@ export default function Recommendations() {
         [anime, selectedStatuses, search]
     );
 
+    const foundFormats = useMemo(() => {
+        if (!Array.isArray(filteredAnime)) return [];
+        return [
+            ...new Set(
+            filteredAnime
+                .map((anime) => anime.format)
+                .filter(Boolean)
+            ),
+        ];
+    }, [filteredAnime]);
+
+    const foundSources = useMemo(() => {
+        if (!Array.isArray(filteredAnime)) return [];
+        return [
+            ...new Set(
+            filteredAnime
+                .map((anime) => anime.source)
+                .filter(Boolean)
+            ),
+        ];
+    }, [filteredAnime]);
+
+    const [hiddenFormats, setHiddenFormats] = useState([]);
+    const handleFormatToggle = (format) => {
+        setHiddenFormats((prev) =>
+            prev.includes(format)
+                ? prev.filter((f) => f !== format)
+                : [...prev, format]
+        );
+        setCurrentPage(0);
+    };
+
+    const [hiddenSources, setHiddenSources] = useState([]);
+    const handleSourceToggle = (source) => {
+        setHiddenSources((prev) =>
+            prev.includes(source)
+                ? prev.filter((s) => s !== source)
+                : [...prev, source]
+        );
+        setCurrentPage(0);
+    };
+
+    const visibleAnime = useMemo(() => {
+        if (!Array.isArray(filteredAnime)) return [];
+        if (hiddenFormats.length === 0 && hiddenSources.length === 0) {
+            return filteredAnime;
+        }
+
+        return filteredAnime.filter(
+            (a) =>
+                !hiddenFormats.includes(a.format) &&
+                !hiddenSources.includes(a.source)
+        );
+    }, [filteredAnime, hiddenFormats, hiddenSources]);
+
     // Pagination, used for tracking current page and how many anime to show on each page.
     const [currentPage, setCurrentPage] = useState(0);
     const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -91,12 +146,12 @@ export default function Recommendations() {
         setCurrentPage(0);
     };
 
-    const pageCount = Math.ceil(filteredAnime.length / itemsPerPage);
+    const pageCount = Math.ceil(visibleAnime.length / itemsPerPage);
     const itemOffset = currentPage * itemsPerPage;
-    const currentItems = filteredAnime.slice(itemOffset, itemOffset + itemsPerPage);
+    const currentItems = visibleAnime.slice(itemOffset, itemOffset + itemsPerPage);
     const handlePageClick = (event) => {
         setCurrentPage(event.selected);
-        window.scrollTo({top: 0, behavior: 'smooth'});
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     // If a user is unable to be found, display a form.
@@ -135,6 +190,12 @@ export default function Recommendations() {
                 onSearchChange={handleSearchChange}
                 itemsPerPage={itemsPerPage}
                 onItemsPerPageChange={handleItemsPerPageChange}
+                formats={foundFormats}
+                hiddenFormats={hiddenFormats}
+                onFormatToggle={handleFormatToggle}
+                sources={foundSources}
+                hiddenSources={hiddenSources}
+                onSourceToggle={handleSourceToggle}
             />
 
             <div className={styles['anime-list']}>
