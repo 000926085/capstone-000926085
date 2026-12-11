@@ -16,3 +16,4 @@ def test_hidden_from_client_response():
     assert "file " not in response_text
     assert "line " not in response_text
     assert "runtimeerror" not in response_text
+    print(f"\n [PASS] traceback, file, line and runtimeerror not in response.")

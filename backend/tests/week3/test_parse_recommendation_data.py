@@ -10,7 +10,7 @@ ALLOWED_LIST_STATUSES = {"PLANNING", "PAUSED"}
 def test_check_releasing_and_finished():
     response = client.get(f"/api/fetch-planning-data/{TEST_USERNAME}")
     assert response.status_code == 200
-    print(" [PASS] Endpoint returned 200 OK")
+    print("\n [PASS] Endpoint returned 200 OK")
 
     data = response.json()
     assert "planning_anime" in data

@@ -11,6 +11,8 @@ def test_backend_filters_by_list_status():
     
     items = response.json().get("planning_anime", [])
     allowed = {"PLANNING", "PAUSED"}
-    
-    for anime in items:
+    print(f"\n Allowed: {allowed}")
+
+    for i, anime in enumerate(items):
         assert anime["list_status"] in allowed, f"Unexpected list_status: {anime['list_status']}"
+        print(f" {i}: {anime["list_status"]} is valid.")

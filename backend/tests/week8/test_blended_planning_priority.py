@@ -85,3 +85,6 @@ def test_blended_planning_priority(monkeypatch):
     assert ranked[0]["desirability"]["total_score"] == 96.0
     assert ranked[1]["desirability"]["overlap_count"] == 1
     assert ranked[1]["desirability"]["total_score"] == 90.0
+
+    print(f"\n Anime 1 overlap: {ranked[0]["desirability"]["overlap_count"]}, algorithm score: {ranked[0]["desirability"]["total_score"]}")
+    print(f" Anime 2 overlap: {ranked[1]["desirability"]["overlap_count"]}, algorithm score: {ranked[1]["desirability"]["total_score"]}")

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom'
 import { useFetchAllAnime } from '../../hooks/useFetchAllAnime';
 
@@ -6,11 +6,25 @@ import styles from './AdminAnimeManagement.module.css';
 
 export default function AdminAnimeManagement() {
     const { anime, loading, error } = useFetchAllAnime();
-    const sortedAnime = [...(anime || [])].sort((a, b) => {
-        const titleA = a.title?.romaji || a.title?.english || '';
-        const titleB = b.title?.romaji || b.title?.english || '';
-        return titleA.localeCompare(titleB);
-    });
+    const [searchTerm, setSearchTerm] = useState('');
+    const sortedAnime = useMemo(() => {
+        return [...(anime || [])].sort((a, b) => {
+            const titleA = a.title?.romaji || a.title?.english || '';
+            const titleB = b.title?.romaji || b.title?.english || '';
+            return titleA.localeCompare(titleB);
+        });
+    }, [anime]);
+
+    const filteredAnime = useMemo(() => {
+        const query = searchTerm.trim().toLowerCase();
+        if (!query) return sortedAnime;
+
+        return sortedAnime.filter((a) => {
+            const romaji = (a.title?.romaji ?? '').toLowerCase();
+            const english = (a.title?.english ?? '').toLowerCase();
+            return romaji.includes(query) || english.includes(query);
+        });
+    }, [sortedAnime, searchTerm]);
 
     const navigate = useNavigate();
     const handleOpenDetails = (a) => {
@@ -28,9 +42,17 @@ export default function AdminAnimeManagement() {
                 <p className={styles['table-caption']}>
                     Click &ldquo;Details&rdquo; on an anime to modify its row in the <code>anime</code> table.
                 </p>
+                <input
+                    className='shared-text-input'
+                    type="text"
+                    id="username_input"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search for an anime..."
+                />
             </div>
 
-            {sortedAnime.length > 0 ? (
+            {filteredAnime.length > 0 ? (
                 <div className={styles['table-wrapper']}>
                     <table className={styles['anime-table']}>
                         <thead>
@@ -41,7 +63,7 @@ export default function AdminAnimeManagement() {
                             </tr>
                         </thead>
                         <tbody>
-                            {sortedAnime.map((a) => {
+                            {filteredAnime.map((a) => {
                                 return (
                                     <tr key={a.anime_id}>
                                         <td className={styles['id-cell']} data-label="ID">{a.anime_id}</td>
@@ -55,7 +77,7 @@ export default function AdminAnimeManagement() {
                         </tbody>
                     </table>
                 </div>
-            ) : ( <p>No anime found.</p>
+            ) : ( <p className={styles['table-caption']}>No anime found.</p>
             )}
         </div>
     )

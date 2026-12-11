@@ -41,7 +41,7 @@ export default function AdminNavbar({role}) {
                 )}
 
                 <span className={styles['divider']}>|</span>
-                <span className={`${styles['nav-item']}`} onClick={handleLogout}>
+                <span className={`${styles['nav-item']}`} onClick={handleLogout} data-testid="logout-span">
                     Logout
                 </span>
             </div>

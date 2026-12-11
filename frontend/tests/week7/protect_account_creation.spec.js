@@ -10,7 +10,7 @@ test('Admin setup page is restricted to Director role only', async ({ page }) =>
     await page.goto('http://localhost:5173/admin-setup');
     await expect(page).toHaveURL('http://localhost:5173/admin-dashboard');
 
-    await page.getByTestId('logout').click();
+    await page.getByTestId('logout-span').click();
 
     await expect(page).toHaveURL('http://localhost:5173/login');
 
