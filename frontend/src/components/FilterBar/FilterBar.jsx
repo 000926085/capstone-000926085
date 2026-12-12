@@ -81,7 +81,7 @@ export default function FilterBar({
                     className={styles['advanced-toggle']}
                     onClick={() => setShowAdvanced((prev) => !prev)}
                 >
-                    <span>Advanced Filters</span>
+                    <span style={{fontWeight: 'bold'}}>Advanced Filters</span>
                     {hiddenCount > 0 && (
                         <span className={styles['filter-badge']}>
                             {hiddenCount} hidden

@@ -27,9 +27,14 @@ export default function AdminSetPassword() {
 
         try {
             const data = await updatePassword(username, password);
-            sessionStorage.setItem('admin_token', data.access_token);
+            sessionStorage.removeItem('require_password_change');
             sessionStorage.setItem('admin_username', username);
-            sessionStorage.setItem('admin_role_id', data.role);
+            if (data.access_token) {
+                sessionStorage.setItem('admin_token', data.access_token);
+            }
+            if (data.role !== undefined) {
+                sessionStorage.setItem('admin_role_id', String(data.role));
+            }
             navigate('/admin-dashboard');
         } catch (err) {
             setError(err.message);
@@ -41,7 +46,7 @@ export default function AdminSetPassword() {
             <form onSubmit={handleSubmit}>
                 <div className={styles['form-logo-row']}>
                     <div className={styles['title-group']}>
-                        <span className='brand-name'>Password Creation</span>
+                        <span className='brand-name' data-testid="password-creation">Password Creation</span>
                         <span className='subtitle' style={{ fontSize: '18px' }}>Welcome to your admin account, {username}! Please set a new password.</span>
                     </div>
                 </div>
@@ -53,6 +58,7 @@ export default function AdminSetPassword() {
                         id="password_input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        data-testid="set-password"
                     />
                 </label>
 
@@ -63,12 +69,13 @@ export default function AdminSetPassword() {
                         id="confirm_password_input"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
+                        data-testid="confirm-password"
                     />
                 </label>
 
                 {error && <p style={{ color: 'red', marginBottom: '8px' }}>{error}</p>}
 
-                <button type="submit">Set Password</button>
+                <button type="submit" data-testid="set-password-btn">Set Password</button>
             </form>
         </div>
     )

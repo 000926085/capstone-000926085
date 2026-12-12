@@ -1,10 +1,13 @@
 import { API_URL } from '../constants/anime';
 
 export async function updatePassword(username, password) {
+    const token = sessionStorage.getItem('admin_token');
+
     const response = await fetch(`${API_URL}/api/update-password`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ username, password }),
     });

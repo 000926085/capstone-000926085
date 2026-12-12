@@ -20,22 +20,28 @@ export default function Login() {
         if (token) { navigate('/admin-dashboard', { replace: true }); }
     }, [navigate]);
 
-    // Attempt a login.
     const handleSubmit = async (e) => {
         e.preventDefault(); 
         setError('');
 
         try {
             const data = await attemptLogin(username, password);
-            if (data.require_password_change) { 
-                navigate('/admin-setpassword', { state: { canChangePassword: true, username } }); 
-                return;
+            if (data.access_token) {
+                sessionStorage.setItem('admin_token', data.access_token);
+                sessionStorage.setItem('admin_username', username);
+                if (data.role !== undefined) {
+                    sessionStorage.setItem('admin_role_id', String(data.role));
+                }
             }
 
-            sessionStorage.setItem('admin_token', data.access_token);
-            sessionStorage.setItem('admin_username', username);
-            sessionStorage.setItem('admin_role_id', data.role);
-            navigate('/admin-dashboard'); 
+            if (data.require_password_change) {
+                sessionStorage.setItem('require_password_change', 'true');
+                navigate('/admin-setpassword', { state: { canChangePassword: true, username } });
+                return;
+            }
+            
+            sessionStorage.removeItem('require_password_change');
+            navigate('/admin-dashboard');
         } catch (err) {
             setError(err.message);
         }

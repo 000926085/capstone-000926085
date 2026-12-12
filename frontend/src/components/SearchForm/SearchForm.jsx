@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import stars from "../../assets/stars.png"
 
 import styles from './SearchForm.module.css'
@@ -13,7 +13,6 @@ import ImportProgress from '../ImportProgress/ImportProgress';
  */
 export default function SearchForm({ onSuccess, isCarouselLoaded }) {
     const [username, setUsername] = useState('');
-
     const {
       importUser,
       loading,
@@ -25,8 +24,19 @@ export default function SearchForm({ onSuccess, isCarouselLoaded }) {
       STEPS
     } = useImportUser();
 
+    useEffect(() => {
+      const lgu = localStorage.getItem('last_given_username') ?? ""
+      if (lgu != "") { setUsername(lgu); }
+    }, []);
+
     const handleSubmit = async (e) => {
       e.preventDefault();
+
+      const lgu = localStorage.getItem('last_given_username') ?? ""
+      if (!lgu || lgu != username) {
+        localStorage.setItem('last_given_username', username);
+      }
+
       await importUser(username, onSuccess);
     };
 

@@ -210,6 +210,7 @@ export default function AdminAnimeDetails() {
                                             className={`${styles['genre-btn']} ${
                                                 isSelected ? styles['genre-btn--selected'] : ''
                                             }`}
+                                            data-testid="genre-btn"
                                         >
                                             {genre.name}
                                         </button>
@@ -223,7 +224,7 @@ export default function AdminAnimeDetails() {
                         <button type="submit" disabled={saving}>
                             {saving ? 'Saving...' : 'Submit'}
                         </button>
-                        {statusMessage && <span>{statusMessage}</span>}
+                        {statusMessage && <span data-testid="status-msg">{statusMessage}</span>}
                         {errorMessage && <span role="alert">{errorMessage}</span>}
                     </div>
                 </form>

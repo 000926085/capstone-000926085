@@ -9,6 +9,7 @@ export default function AdminNavbar({role}) {
         sessionStorage.removeItem('admin_token');
         sessionStorage.removeItem('admin_username');
         sessionStorage.removeItem('admin_role_id');
+        sessionStorage.removeItem('require_password_change');
         navigate('/login', { replace: true });
     };
 
@@ -22,7 +23,7 @@ export default function AdminNavbar({role}) {
                 </span>
                 <span className={styles['divider']}>|</span>
                 
-                <span className={`${styles['nav-item']} ${isActive('/admin-anime-management') ? styles['active'] : ''}`} onClick={() => navigate('/admin-anime-management')}>
+                <span className={`${styles['nav-item']} ${isActive('/admin-anime-management') ? styles['active'] : ''}`} onClick={() => navigate('/admin-anime-management')} data-testid="anime-management">
                     Anime Management
                 </span>
                 <span className={styles['divider']}>|</span>

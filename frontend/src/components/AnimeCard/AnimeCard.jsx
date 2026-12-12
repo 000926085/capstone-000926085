@@ -58,7 +58,10 @@ export default function AnimeCard({anime = {}, rec_length}) {
                 {/* Genre and tag indicators. */}
                 <div className={styles['attributes-container']}>
                     {genres.map((genre) => (
-                        <span  key={typeof genre === 'object' ? genre.name : genre} className={`${styles.chip} ${styles['genre-chip']}`}>
+                        <span 
+                            key={typeof genre === 'object' ? genre.name : genre} 
+                            className={`${styles.chip} ${styles['genre-chip']}`}
+                            data-test-id="genre-chip">
                             {typeof genre === 'object' ? genre.name : genre}
                         </span>
                     ))}

@@ -45,7 +45,8 @@ export default function AdminAnimeManagement() {
                 <input
                     className='shared-text-input'
                     type="text"
-                    id="username_input"
+                    id="anime_input"
+                    data-testid="anime-input"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search for an anime..."
@@ -66,9 +67,9 @@ export default function AdminAnimeManagement() {
                             {filteredAnime.map((a) => {
                                 return (
                                     <tr key={a.anime_id}>
-                                        <td className={styles['id-cell']} data-label="ID">{a.anime_id}</td>
+                                        <td className={styles['id-cell']} data-label="ID" data-testid="id-td">{a.anime_id}</td>
                                         <td>{a.title.romaji || a.title.english}</td>
-                                        <td className={styles['stats-link']} data-label="Details">
+                                        <td className={styles['stats-link']} data-label="Details" data-testid="details-td">
                                             <span onClick={() => handleOpenDetails(a)}>Details</span>
                                         </td>
                                     </tr>

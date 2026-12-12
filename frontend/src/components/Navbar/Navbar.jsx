@@ -17,17 +17,20 @@ export default function Navbar() {
     let location = useLocation();
     const [username, setUsername] = useState(null);
     const [role, setRole] = useState(null);
+    const [requirePasswordChange, setRequirePasswordChange] = useState(false);
 
     useEffect(() => {
         const storedUsername = sessionStorage.getItem('admin_username');
-        if (storedUsername) { setUsername(storedUsername); }
+        setUsername(storedUsername || null);
 
         const roleId = sessionStorage.getItem('admin_role_id');
-        if (roleId) { setRole(roleId); }
+        setRole(roleId || null);
+
+        setRequirePasswordChange(sessionStorage.getItem('require_password_change') === 'true');
     }, [location]);
 
     const isAdminRoute = location.pathname.startsWith('/admin');
-    const showWelcome = isAdminRoute && username;
+    const showWelcome = isAdminRoute && username && !requirePasswordChange;
 
     return (
         <nav className={styles['nav']}>

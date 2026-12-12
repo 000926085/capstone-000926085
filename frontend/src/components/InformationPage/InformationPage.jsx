@@ -25,19 +25,21 @@ export default function InformationPage({ anime_id, onClose }) {
 
                 {details && (
                     <>
-                        {details.bannerImage && (
-                            <div 
-                                className={styles['banner-header']} 
-                                style={{ backgroundImage: `url(${details.bannerImage})` }}
+                        <div
+                            className={styles['banner-header']}
+                            style={{
+                                backgroundImage: details.bannerImage
+                                    ? `url(${details.bannerImage})`
+                                    : 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+                            }}
                             >
-                                <div className={styles['banner-overlay']}>
-                                    <div className={styles['badges']}>
-                                        {details.season && <span className={styles.badge}>{details.season}</span>}
-                                        {details.seasonYear && <span className={styles.badge}>{details.seasonYear}</span>}
-                                    </div>
+                            <div className={styles['banner-overlay']}>
+                                <div className={styles['badges']}>
+                                {details.season && <span className={styles.badge}>{details.season}</span>}
+                                {details.seasonYear && <span className={styles.badge}>{details.seasonYear}</span>}
                                 </div>
                             </div>
-                        )}
+                        </div>
 
                         <div className={styles['modal-body']}>
                             <div className={styles['section']}>

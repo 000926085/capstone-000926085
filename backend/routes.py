@@ -155,16 +155,20 @@ async def login(credentials: LoginRequest):
                         detail=f"Invalid credentials. {attempts_left} attempts remaining before lockout."
                     )
 
-        if not user.get("password_set", False):
-            return { "require_password_change": True }
-
         new_session_token = secrets.token_urlsafe(32)
-
         supabase.table("accounts").update({
-            "failed_attempts": 0, 
+            "failed_attempts": 0,
             "locked_until": None,
             "session_token": new_session_token
         }).eq("account_id", account_id).execute()
+
+        if not user.get("password_set", False):
+            return {
+                "require_password_change": True,
+                "access_token": new_session_token,
+                "token_type": "bearer",
+                "role": role_id,
+            }
 
         return {"access_token": new_session_token, "token_type": "bearer", "role": role_id}
 
@@ -209,7 +213,7 @@ async def update_password(credentials: LoginRequest, current_user: dict = Depend
     try:
         if current_user.get("role_id") not in [1, 2]:
             raise HTTPException(
-                status_code=403, 
+                status_code=403,
                 detail="Access denied. Administrator privileges required."
             )
 
@@ -223,7 +227,7 @@ async def update_password(credentials: LoginRequest, current_user: dict = Depend
             raise HTTPException(status_code=404, detail="Username does not exist.")
 
         hashed_password = bcrypt.hashpw(
-            credentials.password.encode('utf-8'), 
+            credentials.password.encode('utf-8'),
             bcrypt.gensalt()
         ).decode("utf-8")
 
@@ -233,6 +237,8 @@ async def update_password(credentials: LoginRequest, current_user: dict = Depend
 
         return {"message": f"Password for '{credentials.username}' updated successfully by {current_user.get('username')}."}
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred: {str(e)}")
 
