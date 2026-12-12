@@ -24,7 +24,7 @@ async function setMalkuthPasswordSet(passwordSet) {
             Authorization: `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ password_set: passwordSet, password: hashedPassword }),
+        body: JSON.stringify({ password_set: passwordSet, password: hashedPassword, failed_attempts: 0, locked_until: null }),
     });
 
     if (!res.ok) {

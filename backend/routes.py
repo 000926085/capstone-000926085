@@ -66,6 +66,9 @@ class LoginRequest(BaseModel):
     username: str
     password: str
 
+class UnlockAdminRequest(BaseModel):
+    account_id: int
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """
@@ -178,6 +181,34 @@ async def login(credentials: LoginRequest):
         logger.error(f"Login failed for '{credentials.username}': {str(e)}")
         raise HTTPException(status_code=500, detail="An unexpected error occurred during login.")
 
+@app.post("/api/unlock-admin")
+def unlock_admin(payload: UnlockAdminRequest, current_user: dict = Depends(verify_active_session)):
+    try:
+        if current_user.get("role_id") not in [1, 2]:
+            raise HTTPException(
+                status_code=403,
+                detail="Access denied. Administrator privileges required."
+            )
+
+        supabase_query = (
+            supabase.table("accounts")
+            .update({"failed_attempts": 0, "locked_until": None})
+            .eq("account_id", payload.account_id)
+            .neq("role_id", 1)
+            .execute()
+        )
+
+        if not supabase_query.data:
+            raise HTTPException(status_code=404, detail="Admin account not found.")
+
+        return {"message": "Admin account unlocked successfully."}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Unlocking admin failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="An unexpected error occurred while unlocking the admin.")
+
 @app.post("/api/create-admin")
 async def create_admin(credentials: LoginRequest, current_user: dict = Depends(verify_active_session) ):
     try:
@@ -285,6 +316,37 @@ def admin_panel_fetch_users(current_user: dict = Depends(verify_active_session))
     except Exception as e:
         logger.error(f"Fetching users failed: {str(e)}")
         raise HTTPException(status_code=500, detail="An unexpected error occurred while fetching users.")
+
+
+@app.get("/api/fetch-locked-admins")
+def fetch_locked_admins(current_user: dict = Depends(verify_active_session)):
+    try:
+        if current_user.get("role_id") not in [1, 2]:
+            raise HTTPException(
+                status_code=403, 
+                detail="Access denied. Administrator privileges required."
+            )
+
+        supabase_query = (
+            supabase.table("accounts")
+            .select("*", count="exact")
+            .neq("role_id", 1)
+            .gte("failed_attempts", 5)
+            .execute()
+        )
+
+        admins = supabase_query.data
+        if not admins or len(admins) == 0:
+            return {"message": "No admins found.", "admins": []}
+            
+        return {"admins": admins}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Fetching admins failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="An unexpected error occurred while fetching admins.")
+    
 
 @app.get("/api/fetch-admin-dashboard")
 def fetch_admin_dashboard(current_user: dict = Depends(verify_active_session)):

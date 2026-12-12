@@ -35,7 +35,7 @@ export default function AdminNavbar({role}) {
                 {role === '1' && (
                     <>
                         <span className={styles['divider']}>|</span>
-                        <span className={`${styles['nav-item']} ${isActive('/admin-setup') ? styles['active'] : ''}`} onClick={() => navigate('/admin-setup')}>
+                        <span className={`${styles['nav-item']} ${isActive('/admin-setup') ? styles['active'] : ''}`} onClick={() => navigate('/admin-setup')} data-testid="admin-setup">
                             Admin Setup
                         </span>
                     </>

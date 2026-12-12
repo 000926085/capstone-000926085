@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('Admin setup page is restricted to Director role only', async ({ page }) => {
     await page.goto('http://localhost:5173/login');
-    await page.getByTestId('username-input').fill('malkuth');
+    await page.getByTestId('username-input').fill('chesed');
     await page.getByTestId('password-input').fill('password');
     await page.getByTestId('sign-in-button').click();
     
